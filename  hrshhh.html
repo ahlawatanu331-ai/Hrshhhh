@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:    #f4a0b5;
+      --violet:  #b48aeb;
+      --gold:    #f9d56e;
+      --cream:   #fff9f5;
+      --deep:    #1a0a2e;
+      --glass-bg: rgba(255,255,255,0.12);
+      --glass-border: rgba(255,255,255,0.25);
+      --blur: 18px;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--deep);
+      color: var(--cream);
+    }
+
+    /* iPhone-style emoji rendering */
+    .emoji-big, .gift-icon, .tag, h1, h2, p, .btn, .gift-label, .gift-sub, .gift-reveal {
+      font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'DM Sans', sans-serif;
+    }
+
+    /* ─── Background ─── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 10%, #3b1f6e 0%, transparent 55%),
+                  radial-gradient(ellipse at 80% 80%, #6b1a3e 0%, transparent 55%),
+                  radial-gradient(ellipse at 50% 50%, #1a0a2e 0%, #0d0618 100%);
+    }
+
+    /* floating orbs */
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(70px);
+      opacity: 0.35; z-index: 0; animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 380px; height: 380px; top: -80px; left: -80px; background: var(--violet); animation-delay: 0s; }
+    .orb2 { width: 300px; height: 300px; bottom: -60px; right: -60px; background: var(--rose); animation-delay: 3s; }
+    .orb3 { width: 220px; height: 220px; top: 40%; left: 60%; background: var(--gold); animation-delay: 6s; opacity: 0.2; }
+
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* sparkles */
+    .sparkles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .sp {
+      position: absolute; width: 3px; height: 3px; border-radius: 50%;
+      background: white; opacity: 0; animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(0.5); }
+      50%      { opacity: 0.7; transform: scale(1.4); }
+    }
+
+    /* ─── Stage ─── */
+    .stage {
+      position: relative; z-index: 1;
+      width: 100%; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* ─── Slide ─── */
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+      transform: translateY(28px);
+    }
+    .slide.active {
+      opacity: 1; pointer-events: all;
+      transform: translateY(0);
+    }
+    .slide.exit {
+      opacity: 0; transform: translateY(-28px);
+    }
+
+    /* ─── Card ─── */
+    .card {
+      width: 100%; max-width: 560px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      border-radius: 28px;
+      padding: 2.8rem 2.4rem 2.4rem;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18);
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+    @keyframes cardFloat {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    .slide.active .card { animation: cardFloat 6s ease-in-out infinite; }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.68rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); background: rgba(249,213,110,0.15);
+      border: 1px solid rgba(249,213,110,0.35);
+      border-radius: 999px; padding: 0.25rem 0.85rem; margin-bottom: 1.2rem;
+    }
+
+    .card h1, .card h2 {
+      font-family: 'Playfair Display', serif;
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    .card h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--cream); }
+    .card h2 { font-size: clamp(1.4rem, 4vw, 1.9rem); color: var(--cream); }
+
+    .card p {
+      font-size: clamp(0.95rem, 2.5vw, 1.08rem);
+      color: rgba(255,249,245,0.78); line-height: 1.75;
+      margin-bottom: 1.5rem;
+    }
+
+    .emoji-big {
+      font-size: 3.2rem; display: block; margin-bottom: 0.8rem;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.12); }
+    }
+
+    /* divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent);
+      margin: 1.2rem 0;
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500;
+      padding: 0.75rem 1.8rem; border-radius: 999px; border: none; cursor: pointer;
+      transition: all 0.22s ease; outline: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), var(--violet));
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(180,138,235,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(180,138,235,0.55); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid var(--glass-border);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+    /* ─── Progress dots ─── */
+    .dots {
+      position: fixed; bottom: 1.8rem; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 0.5rem; z-index: 10;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.25);
+      transition: all 0.35s ease;
+    }
+    .dot.active { width: 28px; background: var(--rose); }
+
+    /* ─── Slide 1: Verification ─── */
+    .input-row {
+      display: flex; flex-wrap: wrap; gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+    .date-field {
+      flex: 1; min-width: 90px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: 1rem;
+      padding: 0.7rem 1rem;
+      text-align: center;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .date-field:focus { border-color: var(--violet); }
+    .date-field::placeholder { color: rgba(255,249,245,0.35); }
+    .date-field.error { border-color: #f47a7a; animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-6px); }
+      75%      { transform: translateX(6px); }
+    }
+
+    .hint {
+      font-size: 0.78rem; color: rgba(255,249,245,0.4); margin-bottom: 1rem;
+    }
+    .err-msg {
+      font-size: 0.82rem; color: #f4a0a0;
+      margin-top: -0.6rem; margin-bottom: 0.8rem;
+      min-height: 1.1rem;
+    }
+
+    /* ─── Slide 6: Gift options ─── */
+    .gifts {
+      display: flex; flex-direction: column; gap: 0.85rem;
+      margin-top: 0.2rem;
+    }
+    .gift-btn {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 1rem 1.2rem;
+      cursor: pointer; transition: all 0.22s ease;
+      text-align: left; color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .gift-btn:hover {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.45);
+      transform: translateX(4px);
+    }
+    .gift-btn .gift-icon { font-size: 2rem; flex-shrink: 0; }
+    .gift-btn .gift-label { font-weight: 500; font-size: 0.97rem; }
+    .gift-btn .gift-sub   { font-size: 0.78rem; color: rgba(255,249,245,0.5); margin-top: 0.1rem; }
+
+    /* gift reveal */
+    .gift-reveal {
+      display: none; margin-top: 1rem;
+      background: rgba(249,213,110,0.1);
+      border: 1px solid rgba(249,213,110,0.3);
+      border-radius: 16px; padding: 1rem 1.2rem;
+      font-size: 0.92rem; line-height: 1.65; color: var(--cream);
+    }
+    .gift-reveal.show { display: block; animation: fadeUp 0.45s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* slide counter top-right */
+    .counter {
+      position: fixed; top: 1.4rem; right: 1.6rem;
+      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,249,245,0.35); z-index: 10;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 2rem 1.4rem 1.8rem; border-radius: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .orb, .sp { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="sparkles" id="sparkles"></div>
+
+<!-- Counter -->
+<div class="counter" id="counter">01 / 06</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 1 — VERIFICATION
+════════════════════════════════════════ -->
+<div class="slide active" id="slide-1">
+  <div class="card">
+    <span class="emoji-big">🔐</span>
+    <div class="tag">Access Required</div>
+    <h1>Do You Know Me?</h1>
+    <p>Think you know me well enough? Enter <em>my</em> date of birth to unlock your birthday surprise — no peeking! 🎂</p>
+    <div class="divider"></div>
+    <div class="input-row">
+      <input class="date-field" id="inp-dd" maxlength="2" placeholder="DD" inputmode="numeric" />
+      <input class="date-field" id="inp-mm" maxlength="2" placeholder="MM" inputmode="numeric" />
+      <input class="date-field" id="inp-yy" maxlength="4" placeholder="YYYY" inputmode="numeric" />
+    </div>
+    <div class="hint">Format: Day · Month · Year</div>
+    <div class="err-msg" id="err-msg"></div>
+    <button class="btn btn-primary" id="verify-btn">Verify & Enter ✨</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 2 — THE GREETING
+════════════════════════════════════════ -->
+<div class="slide" id="slide-2">
+  <div class="card">
+    <span class="emoji-big">🎉</span>
+    <div class="tag">The Greeting</div>
+    <h2>Congratulations!</h2>
+    <p>Congratulations on surviving another trip around the sun without accidentally setting anything on fire. That's a huge achievement!</p>
+    <div class="divider"></div>
+    <button class="btn btn-primary" onclick="goTo(3)">Next →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 3 — THE AGE JOKE
+════════════════════════════════════════ -->
+<div class="slide" id="slide-3">
+  <div class="card">
+    <span class="emoji-big">🍷</span>
+    <div class="tag">The Vintage Edition</div>
+    <h2>Limited Edition</h2>
+    <p>You're not getting older, you're just becoming a 'Limited Edition' vintage model. Unfortunately, spare parts are getting harder to find!</p>
+    <div class="divider"></div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 4 — THE FRIEND REFLECTION
+════════════════════════════════════════ -->
+<div class="slide" id="slide-4">
+  <div class="card">
+    <span class="emoji-big">🏆</span>
+    <div class="tag">The Greatest Gift</div>
+    <h2>You're Welcome.</h2>
+    <p>I was going to get you a really expensive gift, but then I remembered that having me as a friend is probably the greatest gift you'll ever receive. You're welcome!</p>
+    <div class="divider"></div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(5)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 5 — THE FUTURE
+════════════════════════════════════════ -->
+<div class="slide" id="slide-5">
+  <div class="card">
+    <span class="emoji-big">🎂</span>
+    <div class="tag">The Wish</div>
+    <h2>Today's Only Rule</h2>
+    <p>May your birthday be filled with enough cake, snacks, and nap time to make you forget you have to be an adult tomorrow.</p>
+    <div class="divider"></div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="goTo(4)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Pick Your Gift 🎁</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 6 — THE CHOICE
+════════════════════════════════════════ -->
+<div class="slide" id="slide-6">
+  <div class="card">
+    <span class="emoji-big">🎁</span>
+    <div class="tag">Choose Your Gift</div>
+    <h2>Three Mysterious Options</h2>
+    <p style="margin-bottom:0.6rem;">Each one is equally priceless (terms may vary). Choose wisely.</p>
+
+    <div class="gifts">
+      <button class="gift-btn" onclick="pickGift(1, this)">
+        <span class="gift-icon">🧠</span>
+        <div>
+          <div class="gift-label">Lifetime Advisory Service</div>
+          <div class="gift-sub">Unsolicited wisdom, always included</div>
+        </div>
+      </button>
+      <button class="gift-btn" onclick="pickGift(2, this)">
+        <span class="gift-icon">🎭</span>
+        <div>
+          <div class="gift-label">Personal Assistant Package</div>
+          <div class="gift-sub">One full day of faux attentiveness</div>
+        </div>
+      </button>
+      <button class="gift-btn" onclick="pickGift(3, this)">
+        <span class="gift-icon">📜</span>
+        <div>
+          <div class="gift-label">Mystery Keepsake</div>
+          <div class="gift-sub">High-value, budget-dependent</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="gift-reveal" id="gift-reveal"></div>
+
+    <div style="margin-top:1.2rem;">
+      <button class="btn btn-outline" onclick="goTo(5)">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- Progress dots -->
+<div class="dots" id="dots"></div>
+
+<script>
+  /* ── State ── */
+  let current = 1;
+  const TOTAL = 6;
+
+  /* ── Sparkles ── */
+  const sparkleContainer = document.getElementById('sparkles');
+  for (let i = 0; i < 60; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sp';
+    sp.style.cssText = `
+      left: ${Math.random()*100}%;
+      top:  ${Math.random()*100}%;
+      animation-delay: ${(Math.random()*4).toFixed(2)}s;
+      animation-duration: ${(2+Math.random()*3).toFixed(2)}s;
+    `;
+    sparkleContainer.appendChild(sp);
+  }
+
+  /* ── Dots ── */
+  const dotsEl = document.getElementById('dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.id = 'dot-' + i;
+    dotsEl.appendChild(d);
+  }
+
+  /* ── Navigation ── */
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    const prev = document.getElementById('slide-' + current);
+    const next = document.getElementById('slide-' + n);
+
+    prev.classList.add('exit');
+    setTimeout(() => {
+      prev.classList.remove('active', 'exit');
+    }, 700);
+
+    setTimeout(() => {
+      next.classList.add('active');
+    }, 200);
+
+    document.getElementById('dot-' + current).classList.remove('active');
+    document.getElementById('dot-' + n).classList.add('active');
+
+    document.getElementById('counter').textContent =
+      String(n).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+
+    current = n;
+  }
+
+  /* ── Slide 1: Verification ── */
+  const correctDD = '08', correctMM = '10', correctYYYY = '2003';
+
+  // Auto-tab between inputs
+  ['inp-dd','inp-mm'].forEach((id, idx) => {
+    document.getElementById(id).addEventListener('input', e => {
+      if (e.target.value.length === e.target.maxLength) {
+        const next = ['inp-mm','inp-yy'][idx];
+        document.getElementById(next).focus();
+      }
+    });
+  });
+
+  document.getElementById('verify-btn').addEventListener('click', () => {
+    const dd = document.getElementById('inp-dd').value.padStart(2,'0');
+    const mm = document.getElementById('inp-mm').value.padStart(2,'0');
+    const yy = document.getElementById('inp-yy').value;
+    const errEl = document.getElementById('err-msg');
+
+    const fields = ['inp-dd','inp-mm','inp-yy'];
+    fields.forEach(id => document.getElementById(id).classList.remove('error'));
+
+    if (dd === correctDD && mm === correctMM && yy === correctYYYY) {
+      errEl.textContent = '';
+      // small success burst
+      confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 }, colors: ['#f4a0b5','#b48aeb','#f9d56e'] });
+      setTimeout(() => goTo(2), 350);
+    } else {
+      errEl.textContent = 'That date doesn\'t match. Try again! 🤔';
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('error');
+        setTimeout(() => el.classList.remove('error'), 500);
+      });
+    }
+  });
+
+  // Enter key on last field
+  document.getElementById('inp-yy').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('verify-btn').click();
+  });
+
+  /* ── Slide 6: Gift picker ── */
+  const giftMessages = {
+    1: "🎓 Congratulations! You've unlocked my Lifetime Advisory Service. I am officially qualified to give you unsolicited advice on everything, whether you asked for it or not. You're welcome!",
+    2: "🎭 You have selected the Personal Assistant package. This entitles you to one whole day of me pretending to listen to your dramatic stories with genuine interest. Terms and conditions apply!",
+    3: "📜 You've unlocked the Mystery Keepsake. It's a very prestigious, high-value asset: a handwritten IOU for one treat of your choice, provided you don't use it when I'm broke."
+  };
+
+  function pickGift(n, btn) {
+    // Highlight selected gift btn
+    document.querySelectorAll('.gift-btn').forEach(b => b.style.borderColor = '');
+    btn.style.borderColor = 'var(--gold)';
+
+    // Confetti explosion
+    const count = 180;
+    const defaults = { origin: { y: 0.55 } };
+    function fire(ratio, opts) {
+      confetti({ ...defaults, ...opts, particleCount: Math.floor(count * ratio) });
+    }
+    fire(0.25, { spread: 26, startVelocity: 55, colors: ['#f9d56e','#f4a0b5'] });
+    fire(0.2,  { spread: 60, colors: ['#b48aeb','#ffffff'] });
+    fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8, colors: ['#f4a0b5','#f9d56e','#b48aeb'] });
+    fire(0.1,  { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+    fire(0.1,  { spread: 120, startVelocity: 45 });
+
+    // Reveal message
+    const reveal = document.getElementById('gift-reveal');
+    reveal.textContent = giftMessages[n];
+    reveal.classList.remove('show');
+    void reveal.offsetWidth; // reflow
+    reveal.classList.add('show');
+  }
+</script>
+</body>
+</html>
